@@ -1,10 +1,16 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckSquare,
+  Copy,
   Database,
+  Download,
+  ExternalLink,
   FileSpreadsheet,
+  Link2,
+  Loader2,
   ShieldAlert,
   Square,
   Upload,
@@ -15,14 +21,46 @@ import type {
   ClinicalContract,
   DatasetState,
   OptimizationMetric,
+  RawRow,
 } from '../types/pace';
+
+const LOCAL_TEST_CSV_PATH = '/data/pacientes_triaje_pace.csv';
+const LOCAL_TEST_CSV_DOWNLOAD_PATH = '/data/pacientes_triaje_pace.csv?download=1';
+const GITHUB_RAW_TEST_CSV_URL =
+  'https://raw.githubusercontent.com/AngelTroncoso/PACE/main/data/pacientes_triaje_pace.csv';
+
+function serializeDatasetToCsv(columns: string[], rows: RawRow[]): string {
+  const escapeCell = (val: RawRow[string]): string => {
+    if (val === null || val === undefined) return '';
+    const str = String(val);
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const headerLine = columns.map((col) => escapeCell(col)).join(',');
+  const dataLines = rows.map((row) => columns.map((col) => escapeCell(row[col])).join(','));
+  return `${[headerLine, ...dataLines].join('\n')}\n`;
+}
+
+function buildSafeCsvFilename(sourceName: string): string {
+  const base = sourceName
+    .replace(/\.[^/.]+$/, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return `${base || 'cohorte_clinica_pace'}.csv`;
+}
 
 interface PhasePlanProps {
   dataset: DatasetState | null;
   uploadError: string | null;
+  isLoadingUrl: boolean;
   contract: ClinicalContract;
   onUploadFile: (file: File) => void;
   onLoadDemo: () => void;
+  onLoadFromUrl: (url: string) => Promise<void>;
   onChangeTarget: (col: string) => void;
   onToggleFeature: (col: string) => void;
   onSelectAllFeatures: (selected: boolean) => void;
@@ -69,9 +107,11 @@ const METRIC_OPTIONS: Array<{
 export function PhasePlan({
   dataset,
   uploadError,
+  isLoadingUrl,
   contract,
   onUploadFile,
   onLoadDemo,
+  onLoadFromUrl,
   onChangeTarget,
   onToggleFeature,
   onSelectAllFeatures,
@@ -80,6 +120,70 @@ export function PhasePlan({
 }: PhasePlanProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [urlInput, setUrlInput] = useState<string>(GITHUB_RAW_TEST_CSV_URL);
+  const [linkMode, setLinkMode] = useState<'app' | 'github'>('app');
+  const [copiedKey, setCopiedKey] = useState<'permanent' | 'generated' | null>(null);
+  const [generatedDownload, setGeneratedDownload] = useState<{
+    url: string;
+    fileName: string;
+    rowCount: number;
+    kbLabel: string;
+  } | null>(null);
+
+  useEffect(() => {
+    setGeneratedDownload((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  }, [dataset]);
+
+  useEffect(() => {
+    return () => {
+      if (generatedDownload) {
+        URL.revokeObjectURL(generatedDownload.url);
+      }
+    };
+  }, [generatedDownload]);
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const activePermanentUrl =
+    linkMode === 'app'
+      ? `${origin}${LOCAL_TEST_CSV_DOWNLOAD_PATH}`
+      : GITHUB_RAW_TEST_CSV_URL;
+
+  const handleCopyText = async (text: string, key: 'permanent' | 'generated') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((current) => (current === key ? null : current)), 2200);
+    } catch {
+      // Clipboard API unavailable in restricted frame; URL remains selectable in input/readout
+    }
+  };
+
+  const handleGenerateCohortLink = () => {
+    if (!dataset) return;
+    const csvContent = serializeDatasetToCsv(dataset.columns, dataset.rows);
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const objectUrl = URL.createObjectURL(blob);
+    const fileName = buildSafeCsvFilename(dataset.sourceName);
+    const kbLabel = `${Math.max(0.1, blob.size / 1024).toFixed(1)} KB`;
+
+    setGeneratedDownload((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return {
+        url: objectUrl,
+        fileName,
+        rowCount: dataset.rows.length,
+        kbLabel,
+      };
+    });
+  };
+
+  const handleLoadUrlSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await onLoadFromUrl(urlInput);
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -217,6 +321,210 @@ export function PhasePlan({
               <span>{uploadError}</span>
             </div>
           )}
+
+          {/* Direct Test Dataset & Download Link Generator */}
+          <div className="border-t border-slate-100 pt-4 space-y-4">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Cohorte de Prueba Permanente (<code className="font-mono text-xs">data/pacientes_triaje_pace.csv</code>)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  40 pacientes con 27.5% de riesgo positivo y 2 nulos reales para validar imputación, URL directa y descarga.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={isLoadingUrl}
+                  onClick={() => onLoadFromUrl(LOCAL_TEST_CSV_PATH)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300 whitespace-nowrap"
+                >
+                  {isLoadingUrl ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>Cargar CSV de Prueba (n=40)</span>
+                </button>
+                <a
+                  href={LOCAL_TEST_CSV_DOWNLOAD_PATH}
+                  download="pacientes_triaje_pace.csv"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Descargar CSV (n=40)</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Load directly from URL */}
+            <form onSubmit={handleLoadUrlSubmit} className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="direct-url-input" className="text-xs font-semibold text-slate-700">
+                  Cargar CSV o Excel desde enlace directo (URL)
+                </label>
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setUrlInput(LOCAL_TEST_CSV_PATH)}
+                    className="font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2"
+                  >
+                    Usar ruta /data/
+                  </button>
+                  <span className="text-slate-300" aria-hidden="true">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setUrlInput(GITHUB_RAW_TEST_CSV_URL)}
+                    className="font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2"
+                  >
+                    Usar GitHub Raw
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="direct-url-input"
+                  type="text"
+                  value={urlInput}
+                  onChange={(e) => setUrlInput(e.target.value)}
+                  placeholder="https://raw.githubusercontent.com/AngelTroncoso/PACE/main/data/pacientes_triaje_pace.csv"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-800 focus:border-sky-600 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={isLoadingUrl}
+                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-sky-700 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-900 transition-colors hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+                >
+                  {isLoadingUrl ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>Cargar URL</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Permanent Direct Download Link (Option B: data/ folder) */}
+            <div className="rounded-lg bg-slate-50 p-3.5 space-y-2.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <span className="text-xs font-semibold text-slate-800">
+                  Enlace Directo de Descarga Permanente (Opción B · Carpeta <code className="font-mono">data/</code>)
+                </span>
+                <div className="inline-flex rounded-md bg-slate-200/70 p-0.5 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setLinkMode('app')}
+                    className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      linkMode === 'app'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Enlace App en Vivo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLinkMode('github')}
+                    className={`rounded px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      linkMode === 'github'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    GitHub Raw
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1 overflow-x-auto rounded-md bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-700 whitespace-nowrap">
+                  {activePermanentUrl}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText(activePermanentUrl, 'permanent')}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+                  >
+                    {copiedKey === 'permanent' ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{copiedKey === 'permanent' ? 'Copiado' : 'Copiar enlace'}</span>
+                  </button>
+                  <a
+                    href={activePermanentUrl}
+                    download="pacientes_triaje_pace.csv"
+                    target={linkMode === 'github' ? '_blank' : undefined}
+                    rel={linkMode === 'github' ? 'noopener noreferrer' : undefined}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
+                  >
+                    {linkMode === 'github' ? (
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>Descargar</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Dynamic CSV Download Link Generator for any loaded dataset */}
+            {dataset && (
+              <div className="flex flex-col gap-2.5 border-t border-slate-100 pt-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-800">
+                    Generador de Link de Descarga para Cohorte Activa
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Exporta los {dataset.rows.length} registros actuales como enlace CSV descargable al instante.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleGenerateCohortLink}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 whitespace-nowrap"
+                  >
+                    <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Generar link de descarga (.csv)</span>
+                  </button>
+
+                  {generatedDownload && (
+                    <>
+                      <a
+                        href={generatedDownload.url}
+                        download={generatedDownload.fileName}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 whitespace-nowrap"
+                      >
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          Descargar {generatedDownload.fileName} ({generatedDownload.kbLabel})
+                        </span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(generatedDownload.url, 'generated')}
+                        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                      >
+                        {copiedKey === 'generated' ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>{copiedKey === 'generated' ? 'Copiado' : 'Copiar link'}</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Imbalance Detection & Target Mapping */}

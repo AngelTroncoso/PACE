@@ -24,7 +24,7 @@
 
 ### Capacidades Clave
 
-- **Ingesta Real y Cohorte Demo**: Carga local de archivos `.xlsx`, `.xls` y `.csv` mediante SheetJS (`xlsx`), o cohorte sintética clínica incorporada (`n = 600` pacientes, prevalencia positiva `~18.8%` en `riesgo_abandono`).
+- **Ingesta Real, Carga por URL y Cohorte Demo**: Carga local de archivos `.xlsx`, `.xls` y `.csv` mediante SheetJS (`xlsx`), carga directa desde enlaces HTTP/HTTPS (como GitHub Raw), cohorte de prueba en repositorio (`data/pacientes_triaje_pace.csv`, `n = 40`) con enlace permanente de descarga, generador de links `.csv` y cohorte sintética clínica (`n = 600` pacientes, prevalencia positiva `~18.8%`).
 - **Preprocesamiento sin Fuga de Datos**: Imputación mediana/moda, transformación `log1p` automática para variables sesgadas (`|skewness| ≥ 0.75`), *One-Hot Encoding*, escalado (`StandardScaler` / `MinMaxScaler`) y manejo de desbalanceo (*Class Weights* o **SMOTE 1:1** con *k=5* vecinos cercanos ajustados exclusivamente sobre Train).
 - **Motor ML Real en el Navegador**: Entrenamiento y comparación simultánea de **Regresión Logística (L2)**, **Random Forest** y **XGBoost / Gradient Boosted Trees**, con calibración **Platt Scaling** fuera de muestra y **Validación Cruzada Estratificada 5-Fold** (media ± desviación estándar).
 - **Simulador de Decisión Clínica en Vivo**: Control de umbral continuo (`0.05 – 0.95`), sugerencias automáticas (*F2-Score*, *Youden J*, *≤25% capacidad de derivación*), matriz de confusión 2×2, curvas ROC y Precision-Recall con marcador móvil, **Curva de Calibración (Brier Score)**, **Decision Curve Analysis (DCA)**, auditoría de equidad por subgrupos y explicabilidad individual por paciente.
@@ -47,7 +47,11 @@
 
 ```text
 .
-├── server.ts                         # Servidor Express + Vite middleware + POST /api/report (Gemini)
+├── server.ts                         # Servidor Express + GET /data/pacientes_triaje_pace.csv + POST /api/report
+├── data/
+│   └── pacientes_triaje_pace.csv     # Dataset clínico de prueba (n=40, 27.5% riesgo) para enlace directo
+├── public/data/
+│   └── pacientes_triaje_pace.csv     # Copia estática servida en producción desde /data/pacientes_triaje_pace.csv
 ├── index.html                        # Punto de entrada HTML y tipografía (Plus Jakarta Sans, DM Sans, JetBrains Mono)
 ├── metadata.json                     # Metadatos y capacidades declaradas del estudio
 ├── package.json                      # Scripts y dependencias del proyecto
@@ -121,9 +125,12 @@ La aplicación y la API estarán disponibles en `http://localhost:3000`.
 
 ---
 
-## Variables de la Cohorte Clínica Demo
+## Variables de las Cohortes Incluidas
 
-El dataset sintético incluido (`n = 600` pacientes) modela abandono y riesgo clínico con sesgo realista en biomarcadores:
+Además del dataset sintético completo (`n = 600` pacientes), el repositorio incluye la cohorte de prueba `data/pacientes_triaje_pace.csv` (`n = 40` pacientes, `27.5%` de prevalencia positiva y 2 valores nulos para validar imputación mediana):
+
+- **Enlace directo en la app**: `/data/pacientes_triaje_pace.csv` (o `/data/pacientes_triaje_pace.csv?download=1` para descarga directa).
+- **Enlace directo en GitHub Raw (Opción B)**: `https://raw.githubusercontent.com/AngelTroncoso/PACE/main/data/pacientes_triaje_pace.csv`
 
 | Columna | Tipo | Descripción |
 | :--- | :--- | :--- |
@@ -132,9 +139,9 @@ El dataset sintético incluido (`n = 600` pacientes) modela abandono y riesgo cl
 | `proteina_c_reactiva` | Numérica (sesgada) | Marcador inflamatorio PCR (`mg/L`), candidata a `log1p`. |
 | `biomarcador_inflamatorio` | Numérica (sesgada) | Concentración sérica de biomarcador con asimetría positiva. |
 | `dias_sin_control` | Numérica (sesgada) | Días transcurridos desde la última evaluación médica. |
-| `adherencia_previa` | Numérica | Porcentaje histórico de cumplimiento terapéutico (`10–100%`). |
-| `comorbilidades` | Categórica | Perfil clínico (`Ninguna`, `Hipertensión`, `Diabetes`, `Cardiopatía`, `EPOC`). |
-| `riesgo_abandono` | Binaria (`0` / `1`) | Variable objetivo (*~18.8%* de prevalencia positiva). |
+| `adherencia_previa` | Numérica | Cumplimiento terapéutico (`10–100%` en demo; proporción `0.28–0.99` en CSV de prueba). |
+| `comorbilidades` | Categórica | Perfil clínico (`Ninguna`, `Hipertensión`, `Diabetes`, `Cardiopatía`, `EPOC`, `Asma`, etc.). |
+| `riesgo_abandono` | Binaria (`0` / `1`) | Variable objetivo (*~18.8%* en demo; *27.5%* en CSV de prueba). |
 
 ---
 

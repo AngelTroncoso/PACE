@@ -60,6 +60,7 @@ export default function App() {
   }, [activePhase]);
   const [dataset, setDataset] = useState<DatasetState | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isLoadingUrl, setIsLoadingUrl] = useState<boolean>(false);
   const [experiments, setExperiments] = useState<ExperimentRun[]>([]);
   const [isTraining, setIsTraining] = useState<boolean>(false);
 
@@ -97,14 +98,10 @@ export default function App() {
     setExperiments([]);
   }, []);
 
-  const handleUploadFile = useCallback(async (file: File) => {
-    setUploadError(null);
-    try {
-      const buffer = await file.arrayBuffer();
-      const { rows, columns } = parseSpreadsheetBuffer(buffer, file.name);
+  const applyParsedDataset = useCallback(
+    (rows: DatasetState['rows'], columns: string[], sourceName: string) => {
       const stats = computeDescriptiveStats(rows, columns);
 
-      // Auto-detect likely binary column as initial target, favoring last column
       let targetColumn = columns[columns.length - 1];
       for (let i = columns.length - 1; i >= 0; i--) {
         const info = detectBinaryTargetInfo(rows, columns[i]);
@@ -116,7 +113,7 @@ export default function App() {
 
       const featureColumns = columns.filter((c) => c !== targetColumn);
       setDataset({
-        sourceName: file.name,
+        sourceName,
         isDemo: false,
         rows,
         columns,
@@ -125,14 +122,82 @@ export default function App() {
         stats,
       });
       setExperiments([]);
-    } catch (err) {
-      setUploadError(
-        err instanceof Error
-          ? err.message
-          : 'No se pudo procesar el archivo. Verifica que sea .xlsx, .xls o .csv válido.'
-      );
-    }
-  }, []);
+    },
+    []
+  );
+
+  const handleUploadFile = useCallback(
+    async (file: File) => {
+      setUploadError(null);
+      try {
+        const buffer = await file.arrayBuffer();
+        const { rows, columns } = parseSpreadsheetBuffer(buffer, file.name);
+        applyParsedDataset(rows, columns, file.name);
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudo procesar el archivo. Verifica que sea .xlsx, .xls o .csv válido.'
+        );
+      }
+    },
+    [applyParsedDataset]
+  );
+
+  const handleLoadFromUrl = useCallback(
+    async (rawUrl: string) => {
+      const trimmed = rawUrl.trim();
+      if (!trimmed) {
+        setUploadError('Ingresa una URL válida de archivo CSV o Excel.');
+        return;
+      }
+
+      let resolvedUrl: URL;
+      try {
+        if (trimmed.startsWith('//')) {
+          throw new Error('URL inválida');
+        }
+        resolvedUrl = new URL(trimmed, window.location.origin);
+        if (resolvedUrl.protocol !== 'http:' && resolvedUrl.protocol !== 'https:') {
+          throw new Error('Solo se admiten enlaces HTTP, HTTPS o rutas locales /data/.');
+        }
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : 'La URL ingresada no tiene un formato válido.'
+        );
+        return;
+      }
+
+      setIsLoadingUrl(true);
+      setUploadError(null);
+
+      try {
+        const response = await fetch(resolvedUrl.toString(), { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(
+            `No se pudo descargar el archivo (HTTP ${response.status}). Verifica que el enlace directo esté disponible.`
+          );
+        }
+
+        const buffer = await response.arrayBuffer();
+        const rawSegment = resolvedUrl.pathname.split('/').filter(Boolean).pop() ?? '';
+        const cleanName = decodeURIComponent(rawSegment) || 'cohorte_remota.csv';
+        const { rows, columns } = parseSpreadsheetBuffer(buffer, cleanName);
+        applyParsedDataset(rows, columns, cleanName);
+      } catch (err) {
+        setUploadError(
+          err instanceof Error
+            ? err.message
+            : 'Error al cargar el dataset desde la URL. Verifica CORS y el formato del archivo.'
+        );
+      } finally {
+        setIsLoadingUrl(false);
+      }
+    },
+    [applyParsedDataset]
+  );
 
   const handleChangeTarget = (newTarget: string) => {
     if (!dataset) return;
@@ -213,9 +278,11 @@ export default function App() {
           <PhasePlan
             dataset={dataset}
             uploadError={uploadError}
+            isLoadingUrl={isLoadingUrl}
             contract={contract}
             onUploadFile={handleUploadFile}
             onLoadDemo={handleLoadDemo}
+            onLoadFromUrl={handleLoadFromUrl}
             onChangeTarget={handleChangeTarget}
             onToggleFeature={handleToggleFeature}
             onSelectAllFeatures={handleSelectAllFeatures}

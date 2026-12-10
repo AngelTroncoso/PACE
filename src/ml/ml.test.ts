@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import * as XLSX from 'xlsx';
 import {
   computeCorrelationMatrix,
@@ -222,4 +224,64 @@ test('runExperiment computes 5-Fold CV, Platt calibration, Brier, DCA, optimal t
   );
   assert.equal(corr.matrix.length, corr.columns.length);
   assert.equal(corr.matrix[0][0], 1);
+});
+
+test('data/pacientes_triaje_pace.csv parses 40 patients with 27.5% positive rate and runs full ML pipeline cleanly', () => {
+  const csvPath = path.resolve(process.cwd(), 'data', 'pacientes_triaje_pace.csv');
+  const fileBuffer = fs.readFileSync(csvPath);
+  const arrayBuffer = fileBuffer.buffer.slice(
+    fileBuffer.byteOffset,
+    fileBuffer.byteOffset + fileBuffer.byteLength
+  );
+
+  const { rows, columns } = parseSpreadsheetBuffer(arrayBuffer, 'pacientes_triaje_pace.csv');
+  assert.equal(rows.length, 40);
+  assert.equal(columns.includes('riesgo_abandono'), true);
+
+  const targetInfo = detectBinaryTargetInfo(rows, 'riesgo_abandono');
+  assert.equal(targetInfo.isValidBinary, true);
+  assert.equal(targetInfo.positiveCount, 11);
+  assert.equal(targetInfo.negativeCount, 29);
+  assert.ok(Math.abs(targetInfo.positiveRate - 0.275) < 1e-6);
+
+  const stats = computeDescriptiveStats(rows, columns);
+  const crpStat = stats.find((s) => s.name === 'proteina_c_reactiva');
+  const bioStat = stats.find((s) => s.name === 'biomarcador_inflamatorio');
+  assert.equal(crpStat?.nullCount, 1);
+  assert.equal(bioStat?.nullCount, 1);
+
+  const features = columns.filter((c) => c !== 'riesgo_abandono');
+  const run = runExperiment({
+    runId: 1,
+    label: 'Benchmark 40 Pacientes',
+    rows,
+    featureColumns: features,
+    targetColumn: 'riesgo_abandono',
+    columnStats: stats,
+    preprocessing: {
+      imputeMissing: true,
+      scaling: 'standard',
+      logTransformSkewed: true,
+      balancedClassWeights: true,
+      imbalanceStrategy: 'class_weights',
+      plattCalibration: true,
+      enableCrossValidation: true,
+    },
+    hyperparams: {
+      logistic: { c: 1.0, iterations: 120 },
+      randomForest: { nEstimators: 15, maxDepth: 4 },
+      xgboost: { nEstimators: 20, maxDepth: 3, learningRate: 0.1 },
+    },
+  });
+
+  assert.equal(run.models.length, 3);
+  assert.equal(run.testCount, 8);
+  for (const m of run.models) {
+    assert.equal(m.yProb.length, 8);
+    assert.ok(m.yProb.every((p) => Number.isFinite(p) && p >= 0 && p <= 1));
+    assert.ok(Number.isFinite(m.rocAuc));
+    assert.ok(Number.isFinite(m.prAuc));
+    assert.ok(Number.isFinite(m.brierScore));
+    assert.ok(m.cvSummary && Number.isFinite(m.cvSummary.rocAucMean));
+  }
 });
