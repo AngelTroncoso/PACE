@@ -1,0 +1,6 @@
+{
+  "name": "PACE Clinical Triage Studio",
+  "description": "Interactive clinical triage supervised ML studio implementing Google's PACE framework (Plan, Analyze, Construct, Execute) with Excel/CSV ingestion, in-browser ML training, live threshold simulation, and Gemini executive reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
