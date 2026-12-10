@@ -110,15 +110,15 @@ export function PhasePlan({
   const previewRows = dataset ? dataset.rows.slice(0, 10) : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Phase intro Hero Split */}
-      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-5 p-6 sm:p-7 lg:col-span-6">
+      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-12">
+        <div className="min-w-0 flex flex-col justify-between gap-4 p-4 sm:gap-5 sm:p-6 lg:p-7 md:col-span-6">
           <div className="space-y-2">
             <p className="text-xs font-semibold tracking-wide text-sky-700">
               Fase 01 · Planificación y Definición Clínica
             </p>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
               Ingesta de cohorte, desbalanceo y contrato de triaje
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -129,7 +129,7 @@ export function PhasePlan({
           </div>
 
           {dataset && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-4 font-mono text-xs text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-3.5 font-mono text-xs text-slate-600 sm:gap-x-4 sm:pt-4">
               <span className="font-semibold text-slate-900">{dataset.sourceName}</span>
               <span aria-hidden="true">·</span>
               <span>n={dataset.rows.length} registros</span>
@@ -144,15 +144,15 @@ export function PhasePlan({
           alt="Estación futurista de diagnóstico clínico con pantallas de telemetría predictiva y escáner biomédico"
           kicker="Estudio PACE · Arquitectura Predictiva"
           caption="Triaje clínico asistido para cohortes con desbalanceo de riesgo"
-          className="min-h-[210px] border-t border-slate-200 lg:col-span-6 lg:min-h-[260px] lg:border-t-0 lg:border-l"
+          className="aspect-[16/9] max-h-[210px] border-t border-slate-200 md:aspect-auto md:max-h-none md:col-span-6 md:min-h-[230px] lg:min-h-[260px] md:border-t-0 md:border-l"
         />
       </section>
 
       {/* Data Ingestion Zone */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <h2 className="text-base font-semibold text-slate-900">
                 Fuente de Datos Clínicos (.xlsx, .xls, .csv)
               </h2>
@@ -163,7 +163,7 @@ export function PhasePlan({
             <button
               type="button"
               onClick={onLoadDemo}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-left text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:text-sm"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:w-auto sm:justify-start sm:px-4 sm:text-left sm:text-sm"
             >
               <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Cargar Dataset Clínico Demo (n=600 pacientes, 18% tasa de abandono/riesgo)</span>
@@ -220,7 +220,7 @@ export function PhasePlan({
         </div>
 
         {/* Imbalance Detection & Target Mapping */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <h2 className="text-base font-semibold text-slate-900">
             Mapeo de Variable Objetivo y Desbalanceo
           </h2>
@@ -322,7 +322,7 @@ export function PhasePlan({
 
       {/* Feature Selector & 10-Row Preview */}
       {dataset && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -421,8 +421,8 @@ export function PhasePlan({
       )}
 
       {/* Clinical Contract & Primary Optimization Metric */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12">
+        <div className="min-w-0 md:col-span-1 lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <h2 className="text-base font-semibold text-slate-900">
             Contrato de Datos y Alcance Clínico (Editable)
           </h2>
@@ -481,7 +481,7 @@ export function PhasePlan({
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-w-0 md:col-span-1 lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Métrica Principal de Optimización
@@ -542,7 +542,7 @@ export function PhasePlan({
           type="button"
           disabled={!dataset || !targetInfo?.isValidBinary || dataset.featureColumns.length === 0}
           onClick={onNextPhase}
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
         >
           <span>Continuar a Fase 2: Analyze (EDA)</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -199,7 +199,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-50 text-slate-900 flex flex-col">
       <HeaderStepper
         activePhase={activePhase}
         onSelectPhase={setActivePhase}
@@ -208,7 +208,7 @@ export default function App() {
         onLoadDemo={handleLoadDemo}
       />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1536px] flex-1 px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8 2xl:px-10">
         {activePhase === 'plan' && (
           <PhasePlan
             dataset={dataset}

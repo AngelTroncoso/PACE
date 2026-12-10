@@ -40,6 +40,7 @@ import type {
   OptimizationMetric,
   TrainedModelResult,
 } from '../types/pace';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { ClinicalVisualFrame } from './ClinicalVisualFrame';
 import { PatientSimulatorPanel } from './PatientSimulatorPanel';
 
@@ -69,6 +70,7 @@ function triggerBlobDownload(content: string, filename: string, mimeType: string
 }
 
 export function PhaseExecute({ dataset, contract, experiments }: PhaseExecuteProps) {
+  const isMobile = useIsMobile(640);
   const allModels = useMemo(
     () => experiments.flatMap((run) => run.models),
     [experiments]
@@ -249,15 +251,15 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
   }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Intro Visual Split + Export Bar */}
-      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-4 p-6 lg:col-span-8">
+      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-12">
+        <div className="min-w-0 flex flex-col justify-between gap-4 p-4 sm:p-6 md:col-span-7 lg:col-span-8">
           <div className="max-w-3xl space-y-1.5">
             <p className="text-xs font-semibold tracking-wide text-sky-700">
               Fase 04 · Ejecución, Calibración, Equidad y Decisión Clínica
             </p>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
               Tablero comparativo y simulador interactivo de umbral de triaje
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -271,25 +273,25 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap sm:flex-none"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Exportar Predicciones (.csv)</span>
             </button>
             <button
               type="button"
               onClick={handleDownloadMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap sm:flex-none"
             >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Exportar Resumen (.md)</span>
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap sm:w-auto"
             >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <Printer className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Imprimir / PDF</span>
             </button>
           </div>
@@ -300,12 +302,12 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
           alt="Escultura arquitectónica de vidrio y anillos de calibración clínica en azul cobalto y esmeralda"
           kicker="Ejecución · Decisión Clínica"
           caption="Umbral en vivo, utilidad neta DCA y auditoría ética"
-          className="min-h-[180px] border-t border-slate-200 lg:col-span-4 lg:border-t-0 lg:border-l"
+          className="aspect-[16/10] max-h-[200px] border-t border-slate-200 md:aspect-auto md:max-h-none md:col-span-5 md:min-h-[185px] md:border-t-0 md:border-l lg:col-span-4"
         />
       </section>
 
       {/* Leaderboard Table */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
@@ -412,7 +414,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
       {/* LIVE THRESHOLD SIMULATOR */}
       <section
         aria-label="Simulador de Umbral de Decisión en Vivo"
-        className="rounded-xl border border-slate-200 bg-white p-6 space-y-6"
+        className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5 sm:space-y-6"
       >
         <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -425,7 +427,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <label htmlFor="active-model-select" className="text-xs font-semibold text-slate-700">
               Modelo activo:
             </label>
@@ -433,7 +435,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
               id="active-model-select"
               value={activeModel.id}
               onChange={(e) => setSelectedModelId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-600 focus:outline-none"
+              className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-sky-600 focus:outline-none sm:w-auto"
             >
               {allModels.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -445,7 +447,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
         </div>
 
         {/* Slider Control Bar + Optimal Threshold Suggestions */}
-        <div className="rounded-lg bg-slate-50 p-5 space-y-4">
+        <div className="rounded-lg bg-slate-50 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <label
@@ -509,42 +511,51 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             onChange={(e) => setThreshold(Number(e.target.value))}
             className="w-full cursor-pointer"
           />
-          <div className="flex justify-between font-mono text-[11px] text-slate-500">
-            <span>0.05 (Máxima Sensibilidad / Más Derivaciones)</span>
-            <span>0.50 (Estándar)</span>
-            <span>0.95 (Máxima Precisión / Menos Falsas Alarmas)</span>
+          <div className="flex justify-between gap-2 font-mono text-[10px] text-slate-500 sm:text-[11px]">
+            <span>
+              <span className="sm:hidden">0.05 (+Sensib.)</span>
+              <span className="hidden sm:inline">0.05 (Máxima Sensibilidad / Más Derivaciones)</span>
+            </span>
+            <span>
+              <span className="sm:hidden">0.50</span>
+              <span className="hidden sm:inline">0.50 (Estándar)</span>
+            </span>
+            <span className="text-right">
+              <span className="sm:hidden">0.95 (+Precis.)</span>
+              <span className="hidden sm:inline">0.95 (Máxima Precisión / Menos Falsas Alarmas)</span>
+            </span>
           </div>
         </div>
 
         {/* Live KPI Strip */}
-        <div className="grid grid-cols-2 divide-y divide-slate-100 border-y border-slate-200 sm:grid-cols-5 sm:divide-x sm:divide-y-0">
-          <div className="px-4 py-3">
+        <div className="grid grid-cols-2 divide-y divide-slate-100 border-y border-slate-200 sm:grid-cols-3 sm:divide-x lg:grid-cols-5 lg:divide-y-0">
+          <div className="px-3 py-3 sm:px-4">
             <p className="text-[11px] font-medium text-slate-500">Recall (Sensibilidad)</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-emerald-700">
+            <p className="mt-1 font-mono text-xl font-bold text-emerald-700 sm:text-2xl">
               {(liveEval.recall * 100).toFixed(1)}%
             </p>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-3 py-3 sm:px-4">
             <p className="text-[11px] font-medium text-slate-500">Precision (VPP)</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-sky-700">
+            <p className="mt-1 font-mono text-xl font-bold text-sky-700 sm:text-2xl">
               {(liveEval.precision * 100).toFixed(1)}%
             </p>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-3 py-3 sm:px-4">
             <p className="text-[11px] font-medium text-slate-500">F1-Score</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+            <p className="mt-1 font-mono text-xl font-bold text-slate-900 sm:text-2xl">
               {(liveEval.f1 * 100).toFixed(1)}%
             </p>
           </div>
-          <div className="px-4 py-3">
+          <div className="px-3 py-3 sm:px-4">
             <p className="text-[11px] font-medium text-slate-500">Especificidad</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-slate-900">
+            <p className="mt-1 font-mono text-xl font-bold text-slate-900 sm:text-2xl">
               {(liveEval.specificity * 100).toFixed(1)}%
             </p>
           </div>
-          <div className="px-4 py-3 col-span-2 sm:col-span-1">
+          <div className="col-span-2 px-3 py-3 sm:col-span-2 sm:px-4 lg:col-span-1">
             <p className="text-[11px] font-medium text-slate-500">Pacientes Derivados</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-amber-700">
+            <p className="mt-1 font-mono text-xl font-bold text-amber-700 sm:text-2xl">
               {(liveEval.referralRate * 100).toFixed(1)}%
             </p>
           </div>
@@ -579,47 +590,47 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
         </div>
 
         {/* Confusion Matrix 2x2 + ROC & PR Curves */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-4 space-y-3">
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 xl:grid-cols-12">
+          <div className="min-w-0 md:col-span-2 xl:col-span-4 space-y-3">
             <h3 className="text-sm font-semibold text-slate-900">
               Matriz de Confusión 2×2 (Conjunto Test)
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-4">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-3.5 sm:p-4">
                 <p className="text-[11px] font-semibold text-emerald-900">
                   Verdaderos Positivos (VP)
                 </p>
-                <p className="mt-1 font-mono text-3xl font-bold text-emerald-800">
+                <p className="mt-1 font-mono text-2xl font-bold text-emerald-800 sm:text-3xl">
                   {liveEval.confusion.tp}
                 </p>
                 <p className="mt-1 text-[11px] text-emerald-800">Riesgo detectado a tiempo</p>
               </div>
 
-              <div className="rounded-lg border border-rose-300 bg-rose-50 p-4">
+              <div className="rounded-lg border border-rose-300 bg-rose-50 p-3.5 sm:p-4">
                 <p className="text-[11px] font-semibold text-rose-900">
                   Falsos Negativos (FN)
                 </p>
-                <p className="mt-1 font-mono text-3xl font-bold text-rose-700">
+                <p className="mt-1 font-mono text-2xl font-bold text-rose-700 sm:text-3xl">
                   {liveEval.confusion.fn}
                 </p>
                 <p className="mt-1 text-[11px] text-rose-800">Alerta: casos críticos omitidos</p>
               </div>
 
-              <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-4">
+              <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-3.5 sm:p-4">
                 <p className="text-[11px] font-semibold text-amber-900">
                   Falsos Positivos (FP)
                 </p>
-                <p className="mt-1 font-mono text-3xl font-bold text-amber-800">
+                <p className="mt-1 font-mono text-2xl font-bold text-amber-800 sm:text-3xl">
                   {liveEval.confusion.fp}
                 </p>
                 <p className="mt-1 text-[11px] text-amber-900">Sobrederivación preventiva</p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 sm:p-4">
                 <p className="text-[11px] font-semibold text-slate-700">
                   Verdaderos Negativos (VN)
                 </p>
-                <p className="mt-1 font-mono text-3xl font-bold text-slate-900">
+                <p className="mt-1 font-mono text-2xl font-bold text-slate-900 sm:text-3xl">
                   {liveEval.confusion.tn}
                 </p>
                 <p className="mt-1 text-[11px] text-slate-600">Descartados correctamente</p>
@@ -628,14 +639,14 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
           </div>
 
           {/* ROC Curve */}
-          <div className="lg:col-span-4 space-y-2">
+          <div className="min-w-0 md:col-span-1 xl:col-span-4 space-y-2">
             <div className="flex items-baseline justify-between">
               <h3 className="text-sm font-semibold text-slate-900">Curva ROC</h3>
               <span className="font-mono text-xs font-semibold text-sky-800">
                 AUC = {activeModel.rocAuc.toFixed(3)}
               </span>
             </div>
-            <div className="h-64 rounded-lg border border-slate-200 p-2">
+            <div className="h-56 rounded-lg border border-slate-200 p-2 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
                   data={activeModel.rocCurve}
@@ -702,14 +713,14 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
           </div>
 
           {/* Precision-Recall Curve */}
-          <div className="lg:col-span-4 space-y-2">
+          <div className="min-w-0 md:col-span-1 xl:col-span-4 space-y-2">
             <div className="flex items-baseline justify-between">
               <h3 className="text-sm font-semibold text-slate-900">Curva Precision-Recall</h3>
               <span className="font-mono text-xs font-semibold text-emerald-700">
                 PR-AUC = {activeModel.prAuc.toFixed(3)}
               </span>
             </div>
-            <div className="h-64 rounded-lg border border-slate-200 p-2">
+            <div className="h-56 rounded-lg border border-slate-200 p-2 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
                   data={activeModel.prCurve}
@@ -770,8 +781,8 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
       </section>
 
       {/* Calibration Curve & Decision Curve Analysis (DCA) */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12">
+        <div className="min-w-0 md:col-span-1 lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -786,7 +797,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             </span>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={activeModel.calibrationCurve}
@@ -844,7 +855,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
           </div>
         </div>
 
-        <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-w-0 md:col-span-1 lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -859,7 +870,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             </span>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={activeModel.decisionCurve}
@@ -938,7 +949,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
 
       {/* Subgroup Fairness Audit */}
       {subgroupAudit.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -1011,8 +1022,8 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
       />
 
       {/* Feature Importance + Gemini Executive Report */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Importancia Global de Variables ({activeModel.modelName})
@@ -1022,12 +1033,12 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
             </p>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-64 w-full sm:h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={featureChartData}
                 layout="vertical"
-                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                margin={{ top: 4, right: isMobile ? 12 : 20, left: isMobile ? 0 : 10, bottom: 4 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                 <XAxis
@@ -1038,8 +1049,8 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
                 <YAxis
                   type="category"
                   dataKey="feature"
-                  width={170}
-                  tick={{ fontSize: 11, fill: '#1e293b' }}
+                  width={isMobile ? 116 : 165}
+                  tick={{ fontSize: isMobile ? 10 : 11, fill: '#1e293b' }}
                 />
                 <Tooltip formatter={(val: unknown) => [`${val}%`, 'Peso relativo']} />
                 <Bar dataKey="importancePct" fill="#0284c7" radius={[0, 4, 4, 0]} />
@@ -1049,7 +1060,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
         </div>
 
         {/* Gemini Executive Report */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-w-0 lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -1063,7 +1074,7 @@ export function PhaseExecute({ dataset, contract, experiments }: PhaseExecutePro
               type="button"
               disabled={isGeneratingReport}
               onClick={handleGenerateReport}
-              className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 disabled:bg-slate-400 whitespace-nowrap shrink-0 sm:text-sm"
+              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-sky-800 disabled:bg-slate-400 sm:w-auto sm:whitespace-nowrap sm:shrink-0 sm:text-sm"
             >
               {isGeneratingReport ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

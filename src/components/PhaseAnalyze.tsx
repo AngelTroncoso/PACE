@@ -117,15 +117,15 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
   }, [dataset.rows, dataset.stats, dataset.targetColumn, numericColumns]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Intro Visual Split */}
-      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white lg:grid-cols-12">
-        <div className="flex flex-col justify-between gap-4 p-6 lg:col-span-8">
+      <section className="grid grid-cols-1 items-stretch overflow-hidden rounded-xl border border-slate-200 bg-white md:grid-cols-12">
+        <div className="min-w-0 flex flex-col justify-between gap-4 p-4 sm:p-6 md:col-span-7 lg:col-span-8">
           <div className="max-w-3xl space-y-1.5">
             <p className="text-xs font-semibold tracking-wide text-sky-700">
               Fase 02 · Análisis Exploratorio de Datos (EDA)
             </p>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
               Perfil estadístico, asimetría y correlaciones clínicas
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -134,7 +134,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3.5 font-mono text-xs text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-3.5 font-mono text-xs text-slate-600 sm:gap-x-4">
             <span className="font-semibold text-slate-900">{dataset.rows.length} pacientes</span>
             <span aria-hidden="true">·</span>
             <span>{numericColumns.length} numéricas</span>
@@ -148,12 +148,12 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
           alt="Chip microfluídico de diagnóstico con estructura proteica y biomarcadores iluminados"
           kicker="Exploración · Biomarcadores"
           caption="Detección de asimetría y corrección log1p"
-          className="min-h-[180px] border-t border-slate-200 lg:col-span-4 lg:border-t-0 lg:border-l"
+          className="aspect-[16/10] max-h-[200px] border-t border-slate-200 md:aspect-auto md:max-h-none md:col-span-5 md:min-h-[185px] md:border-t-0 md:border-l lg:col-span-4"
         />
       </section>
 
       {/* Descriptive Statistics Table */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
             Estadísticas Descriptivas por Variable
@@ -231,9 +231,9 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
       </section>
 
       {/* Class Distribution + Interactive Histogram */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <section className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
         {/* Class Distribution Chart */}
-        <div className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-w-0 lg:col-span-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Distribución de Clases ({dataset.targetColumn})
@@ -243,7 +243,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
             </p>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={classDistData} margin={{ top: 10, right: 12, left: -10, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
@@ -264,14 +264,14 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
             </ResponsiveContainer>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
             <span>Tasa positiva: <strong className="font-mono text-rose-700">{(targetInfo.positiveRate * 100).toFixed(1)}%</strong></span>
             <span>Ratio Neg:Pos = <strong className="font-mono text-slate-900">{targetInfo.positiveCount > 0 ? (targetInfo.negativeCount / targetInfo.positiveCount).toFixed(1) : '—'}:1</strong></span>
           </div>
         </div>
 
         {/* Interactive Histogram with log1p toggle */}
-        <div className="lg:col-span-8 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="min-w-0 lg:col-span-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
@@ -282,7 +282,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <label htmlFor="hist-var-select" className="sr-only">
                 Variable numérica para histograma
               </label>
@@ -290,7 +290,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
                 id="hist-var-select"
                 value={activeHistCol}
                 onChange={(e) => setSelectedHistCol(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-sky-600 focus:outline-none"
+                className="min-h-[38px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-900 focus:border-sky-600 focus:outline-none sm:w-auto"
               >
                 {numericColumns.map((col) => (
                   <option key={col} value={col}>
@@ -299,20 +299,20 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
                 ))}
               </select>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100">
+              <label className="inline-flex min-h-[38px] w-full cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 sm:w-auto">
                 <input
                   type="checkbox"
                   checked={applyLog1p}
                   disabled={!rawHist.canLogTransform}
                   onChange={(e) => setApplyLog1p(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-sky-700"
+                  className="h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-sky-700"
                 />
-                <span className="whitespace-nowrap">Aplicar Transformación Logarítmica (log1p)</span>
+                <span>Aplicar Transformación Logarítmica (log1p)</span>
               </label>
             </div>
           </div>
 
-          <div className="h-64 w-full">
+          <div className="h-56 w-full sm:h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activeHist.bins} margin={{ top: 10, right: 12, left: -10, bottom: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
@@ -354,7 +354,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
       </section>
 
       {/* Correlation Heatmap (CSS Grid) */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
@@ -364,7 +364,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
               Identifica colinealidad entre predictores y asociación lineal directa con <code className="font-mono">{dataset.targetColumn}</code>.
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[11px] font-mono text-slate-600">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-600">
             <span className="inline-flex items-center gap-1">
               <span className="inline-block h-3 w-3 rounded bg-rose-600" /> r ≤ -0.35
             </span>
@@ -379,7 +379,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
 
         <div className="overflow-x-auto">
           <div
-            className="grid gap-1 min-w-[640px]"
+            className="grid gap-1 min-w-[600px]"
             style={{
               gridTemplateColumns: `160px repeat(${corrMatrix.columns.length}, minmax(72px, 1fr))`,
             }}
@@ -426,7 +426,7 @@ export function PhaseAnalyze({ dataset, onNextPhase }: PhaseAnalyzeProps) {
         <button
           type="button"
           onClick={onNextPhase}
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-sky-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-800 sm:w-auto"
         >
           <span>Continuar a Fase 3: Construct (Modelado)</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />

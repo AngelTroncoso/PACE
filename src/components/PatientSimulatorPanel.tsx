@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { toNumericOrNull } from '../ml/dataset';
 import type { DatasetState, RawRow, TrainedModelResult } from '../types/pace';
 
@@ -24,6 +25,7 @@ export function PatientSimulatorPanel({
   activeModel,
   threshold,
 }: PatientSimulatorPanelProps) {
+  const isMobile = useIsMobile(640);
   const [mode, setMode] = useState<'test_case' | 'custom'>('test_case');
   const [selectedTestIdx, setSelectedTestIdx] = useState<number>(0);
 
@@ -134,7 +136,7 @@ export function PatientSimulatorPanel({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Patient selector or interactive feature inputs */}
-        <div className="lg:col-span-5 space-y-4">
+        <div className="min-w-0 lg:col-span-5 space-y-4">
           {mode === 'test_case' ? (
             <div className="space-y-3">
               <div>
@@ -242,13 +244,13 @@ export function PatientSimulatorPanel({
         </div>
 
         {/* Right: Individual Prediction Readout + Local Feature Contributions */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="min-w-0 lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 gap-3 border-b border-slate-100 pb-4 sm:grid-cols-3">
             <div>
               <p className="text-[11px] font-medium text-slate-500">Riesgo Individual Predicho</p>
               <p
                 data-testid="patient-risk-readout"
-                className={`mt-1 font-mono text-3xl font-bold ${
+                className={`mt-1 font-mono text-2xl font-bold sm:text-3xl ${
                   isHighRisk ? 'text-rose-700' : 'text-emerald-700'
                 }`}
               >
@@ -286,12 +288,12 @@ export function PatientSimulatorPanel({
             <p className="mb-2 text-xs font-medium text-slate-600">
               Contribución marginal por variable respecto al perfil promedio de la cohorte (puntos porcentuales):
             </p>
-            <div className="h-64 w-full">
+            <div className="h-60 w-full sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
                   layout="vertical"
-                  margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                  margin={{ top: 4, right: isMobile ? 12 : 20, left: isMobile ? 0 : 10, bottom: 4 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                   <XAxis
@@ -302,8 +304,8 @@ export function PatientSimulatorPanel({
                   <YAxis
                     type="category"
                     dataKey="label"
-                    width={155}
-                    tick={{ fontSize: 11, fill: '#1e293b' }}
+                    width={isMobile ? 112 : 155}
+                    tick={{ fontSize: isMobile ? 10 : 11, fill: '#1e293b' }}
                   />
                   <ReferenceLine x={0} stroke="#64748b" />
                   <Tooltip
